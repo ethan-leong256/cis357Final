@@ -5,43 +5,63 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import edu.gvsu.cis357final.ui.theme.Cis357finalTheme
 
+//  displays list of all fruits
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             Cis357finalTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .safeDrawingPadding(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    FruityViceApp()
                 }
             }
         }
     }
 }
 
+// composable used to set up navigation for app
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+fun FruityViceApp() {
+    val navController = rememberNavController()
+    val viewModel: FruitViewModel = viewModel()
+    var selectedFruit by remember { mutableStateOf<Fruit?>(null) }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    Cis357finalTheme {
-        Greeting("Android")
+    NavHost(navController = navController, startDestination = "main") {
+        composable("main") {
+            MainScreen(
+                viewModel = viewModel,
+                onFruitClick = { fruit ->
+                    selectedFruit = fruit
+                    navController.navigate("detail")
+                }
+            )
+        }
+        composable("detail") {
+            val fruit = selectedFruit
+            if (fruit != null) {
+                DetailScreen(
+                    fruit = fruit,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
     }
 }
